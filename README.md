@@ -21,6 +21,10 @@ await liPost("post text");                     // draft + screenshot
 await liPost("post text", { publish: true }); // confirm, then post
 ```
 
-Install as a skill: `cp -r . ~/.omp/skills/github-linkedin-publish`.
+Install as a skill (any machine with omp):
+
+```bash
+git clone https://github.com/coxess/github-linkedin-publish.git ~/.omp/agent/skills/github-linkedin-publish
+```
 
 Not automated by choice: the LinkedIn draft itself. The post text is written per project (from the README) and shown to you before it goes out.
