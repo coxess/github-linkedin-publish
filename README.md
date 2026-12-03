@@ -27,4 +27,18 @@ Install as a skill (any machine with omp):
 git clone https://github.com/coxess/github-linkedin-publish.git ~/.omp/agent/skills/github-linkedin-publish
 ```
 
+## Self-test
+
+The composer flow has a mock page (`test/li-mock.html`, React-style delegated handlers) so selector changes can be checked without touching LinkedIn:
+
+```bash
+python3 -m http.server 8901 --directory test &
+```
+
+```js
+const { liPost } = await import("/path/to/linkedin-post.js");
+await liPost("draft",  { url: "http://127.0.0.1:8901/li-mock.html", app: "auto" }); // → {drafted:true}
+// publish: stub tool.ask → {"post":"yes"} → {posted:true}; → {} → {posted:false, reason:"user did not confirm"}
+```
+
 Not automated by choice: the LinkedIn draft itself. The post text is written per project (from the README) and shown to you before it goes out.

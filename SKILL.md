@@ -23,7 +23,7 @@ await liPost("<post text>");                     // drafts: opens composer, type
 await liPost("<post text>", { publish: true }); // asks the user in chat, then clicks Post
 ```
 
-Needs the Chrome relay (`browser.relay`) reachable from this machine. If it is not, hand the text to the user for manual paste instead.
+Needs the Chrome relay (`browser.relay`) reachable from this machine. If it is not, hand the text to the user for manual paste instead. Pass `app: "auto"` to test against `test/li-mock.html` with a throwaway browser.
 
 ## Rules
 

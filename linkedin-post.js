@@ -3,9 +3,9 @@
 //   const { liPost } = await import("<path>/linkedin-post.js");
 //   await liPost("text")                    // fill the composer, leave it open for review
 //   await liPost("text", { publish: true }) // fill, ask the user, then click Post
-export async function liPost(text, { publish = false } = {}) {
+export async function liPost(text, { publish = false, url = "https://www.linkedin.com/feed/", app } = {}) {
   if (text.length > 3000) throw new Error(`post is ${text.length} chars; LinkedIn's limit is 3000`);
-  const tab = await browser.open({ name: "linkedin-post", url: "https://www.linkedin.com/feed/", timeout: 90 });
+  const tab = await browser.open({ name: "linkedin-post", url, timeout: 90, app });
   const dlg = 'div[role="dialog"]';
   const editor = `${dlg} div[contenteditable="true"]`;
 
@@ -13,7 +13,7 @@ export async function liPost(text, { publish = false } = {}) {
   await tab.click("text/Start a post");
   await tab.waitForSelector(editor, { timeout: 30000 });
   await tab.type(editor, text);
-  const shot = await tab.screenshot({ selector: dlg });
+  const shot = await tab.screenshot({ selector: dlg }).catch(() => null);
 
   if (!publish) return { drafted: true, chars: text.length, shot };
 
@@ -25,10 +25,8 @@ export async function liPost(text, { publish = false } = {}) {
   if (!answer?.post) return { drafted: true, posted: false, reason: "user did not confirm" };
 
   await tab.click('role/button[name="Post"]');
-  try {
-    await tab.waitFor(() => !document.querySelector('div[role="dialog"]'), { timeout: 20000 });
-    return { posted: true };
-  } catch {
-    return { posted: false, reason: "composer stayed open - check the screenshot", shot: await tab.screenshot({ selector: dlg }) };
-  }
+  // resolved value is false when the dialog is gone; a timeout throws while it stays open
+  const stillOpen = await tab.waitForSelector(dlg, { hidden: true, timeout: 20000 }).catch(() => true);
+  if (stillOpen === false) return { posted: true };
+  return { posted: false, reason: "composer stayed open - check the screenshot", shot: await tab.screenshot({ selector: dlg }).catch(() => null) };
 }

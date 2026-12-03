@@ -1,0 +1,22 @@
+<!doctype html>
+<html><body>
+<div id="root">
+  <button role="button" data-act="start" aria-label="Start a post">Start a post</button>
+</div>
+<script>
+// React-style: handlers live on the root container, clicks arrive by delegation.
+const root = document.getElementById('root');
+document.getElementById('root').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="start"]')) {
+    root.innerHTML = `
+      <div role="dialog">
+        <div contenteditable="true" data-placeholder="What do you want to talk about?"></div>
+        <button role="button" class="share-actions__primary-action">Post</button>
+      </div>`;
+  }
+  if (e.target.closest('.share-actions__primary-action')) {
+    root.innerHTML = '<p id="posted">posted</p>';
+  }
+});
+</script>
+</body></html>
